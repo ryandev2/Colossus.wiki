@@ -1,4 +1,4 @@
-## Welcome to the Colossus wiki!
+Welcome to the Colossus wiki!
 
 You can pick a specific topic on the right side of the screen.
 
