@@ -6,7 +6,12 @@ New to Colossus? Here is a guide to get you started.
 3. Save the token
 4. Add it to your server
 
-## Installing Colossus
+## Prerequisites
+* Java 17
+* Project with Gradle/Maven
+* An IDE (IntelliJ IDEA recommended)
+
+## Installation
 You can install Colossus inside of your project using a dependency manager, as seen below:
 
 ### Gradle
@@ -37,3 +42,16 @@ dependencies {
 ```
 
 ## Starting your bot
+
+Create a `ColossusBuilder` to set up your bot.  
+
+Next, we should create two empty directories in our project: one for our configuration files and our database.  
+
+The `ColossusBuilder` class contains methods to define all kinds of properties for your bot.
+For now, we will only set a JSON database driver. You can change this later.
+```java
+Colossus bot = new ColossusBuilder("src/config") // the config directory
+    .setDatabaseDriver(new JsonDatabaseDriver("src/database")) // the database directory
+    .build();
+bot.initialize(); // initialize the bot
+```
