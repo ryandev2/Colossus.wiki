@@ -6,4 +6,3 @@
 * [Arguments](https://github.com/RyanLandDev/Colossus/wiki/Arguments)
 
 ## Features
-* [Commands](https://github.com/RyanLandDev/Colossus/wiki/Commands)
