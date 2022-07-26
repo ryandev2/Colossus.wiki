@@ -1,4 +1,7 @@
-This page will show you how to create a simple ping command.
+This guide will show you how to create commands.
+
+# Table of Contents
+- [Creating a command](#creating-a-command)
 
 ## Creating a command
 
