@@ -2,7 +2,8 @@
 
 ## Guides
 * [Getting Started](https://github.com/RyanLandDev/Colossus/wiki/Getting-Started)
-* [Creating a command]()
+* [Commands](https://github.com/RyanLandDev/Colossus/Wiki/Commands)
+* [Arguments](https://github.com/RyanLandDev/Colossus/Wiki/Arguments)
 
 ## Features
 * [Commands](https://github.com/RyanLandDev/Colossus/wiki/Commands)
