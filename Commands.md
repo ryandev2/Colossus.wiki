@@ -32,8 +32,11 @@ This guide will show you how to create commands.
 
 ## Creating a command
 
-1. Make a subclass of `BaseCommand`
-2. Annotate the class with `CommandBuilder` and set its properties
+In this example we're going to create a simple ping command.
+
+To create a command, you should first create a class extending `BaseCommand`.  
+Next, annotate the class with `CommandBuilder` and set its properties (like the command's name and description).
+
 ```java
 // PingCommand.java
 @CommandBuilder(
@@ -44,7 +47,7 @@ public class PingCommand extends BaseCommand {
 
 }
 ```
-3. Implement a command execution interface
+Now, we should implement a command execution interface:
 > #### Command execution interfaces
 > - `MessageCommand` - if this command is a message command
 > - `SlashCommand` - if this command is a slash command
@@ -62,7 +65,7 @@ public class PingCommand extends BaseCommand implements CombinedCommand {
 
 }
 ```
-4. Next, implement the abstract methods
+Next, implement the abstract methods:
 ```java
 // PingCommand.java
 @CommandBuilder(
@@ -82,7 +85,7 @@ public class PingCommand extends BaseCommand implements CombinedCommand {
     }
 }
 ```
-5. Congratulations! You've created your first command.
+Congratulations! You've created your first command.
 
 However, we're not done yet: we still have to register our command.  
 This can be done in our ColossusBuilder using the `registerCategories` method. We will create a category for our command as well.
