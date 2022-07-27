@@ -3,20 +3,30 @@ This guide will show you how to create commands.
 # Table of Contents
 - [Creation](#creation)
   - [Creating a command](#creating-a-command)
-  - [Creating a subcommand](#creating-a-subcommand) todo
+  - [Creating a subcommand](#creating-a-subcommand)
   - [Creating a context command](#creating-a-context-command)
 - [Arguments](#arguments)
   - [Using arguments](#using-arguments)
   - [Creating custom argument types](#creating-custom-argument-types)
   - [List of default argument types](#list-of-default-argument-types)
-- [Permissions](#permissions) todo
-- [Cooldowns](#cooldowns) todo
-- [Inhibitors](#inhibitors) todo
-- [Finalizers](#finalizers) todo
-- [Localization](#localization) todo
-- [Default commands](#default-commands) todo
-  - [Help command](#help-command) todo
-  - [Enable/disable command](#enabledisable-command) todo
+- [Permissions](#permissions)
+  - [Adding permissions to a command](#adding-permissions-to-a-command)
+  - [Setting default Discord member permissions](#setting-default-discord-member-permissions)
+  - [Creating custom permission requirement types](#creating-custom-permission-requirement-types)
+- [Cooldowns](#cooldowns)
+  - [Adding a cooldown to a command](#adding-a-cooldown-to-a-command)
+  - [Creating a custom cooldown manager](#creating-a-custom-cooldown-manager)
+- [Inhibitors](#inhibitors)
+  - [Creating an inhibitor](#creating-an-inhibitor)
+- [Finalizers](#finalizers)
+  - [Creating a finalizer](#creating-a-finalizer)
+- [Localization](#localization)
+  - [Setting a localization function](#setting-a-localization-function)
+  - [Using a resource bundle localization function](#using-a-resource-bundle-localization-function)
+  - [Setting a unique localization function for a command](#setting-a-unique-localization-function-for-a-command)
+- [Default commands](#default-commands)
+  - [Help command](#help-command)
+  - [Enable/disable command](#enabledisable-command)
 
 # Creation
 
@@ -34,11 +44,12 @@ public class PingCommand extends BaseCommand {
 
 }
 ```
-3. Implement a command execution interface:
-    - `MessageCommand` - if this command is a message command
-    - `SlashCommand` - if this command is a slash command
-    - `CombinedCommand` - if this command is both a message and slash command.
-      Instead of implementing this, you could also implement both of the other interfaces.
+3. Implement a command execution interface
+> #### Command execution interfaces
+> - `MessageCommand` - if this command is a message command
+> - `SlashCommand` - if this command is a slash command
+> - `CombinedCommand` - if this command is both a message and slash command.
+> Instead of implementing this, you could also implement both of the other interfaces.
 
 In this example we will create a combined command.
 ```java
@@ -89,6 +100,114 @@ bot.initialize(); // initialize the bot
 
 ## Creating a subcommand
 
+First, create a subcommand holder class. This will act as a command containing its subcommands.
+
+> Context commands cannot have subcommands.
+
+1. Make a subclass of `BaseCommand`
+2. Annotate the class with `CommandBuilder` and set its properties
+3. Implement the `SubCommandHolder` interface
+4. Implement the abstract methods
+
+```java
+@CommandBuilder(
+    name = "member",
+    description = "Perform an action to a member"
+)
+public class MemberCommand extends BaseCommand implements SubCommandHolder {
+    @Override
+    public ArgumentSet getArguments() {
+        return null; // getArguments will have no effect on SubCommandHolders, so just return null
+    }
+    
+    @Override
+    public List<SubCommand> registerSubCommands() {
+        // register subcommands here
+        // ...
+    }
+    
+    // SubCommandHolders do not have an execution method
+}
+```
+
+Next, create a subcommand.
+5. Make a new subclass of `BaseCommand`
+6. Annotate the class with `CommandBuilder` and set its properties, name being just the subcommand name
+7. Implement the `SubCommand` interface
+8. Implement a [command execution interface](#command-execution-interfaces)
+9. Implement the abstract methods  
+
+```java
+@CommandBuilder(
+    name = "kick", // subcommand name; command would be "/member kick"
+    description = "Kicks a member"
+)
+public class MemberKickCommand extends BaseCommand implements SubCommand, CombinedCommand {
+    @Override
+    public ArgumentSet getArguments() {
+        return new ArgumentSet().addArguments(
+            new MemberArgument()
+                .name("member")
+                .description("The member to kick")
+        );
+    }
+    
+    @Override
+    public void execute(CommandEvent event) throws CommandException {
+        // subcommand execution code
+        Member member = event.getArgument("member");
+        event.getGuild().kick(member).queue();
+        event.reply("Member kicked!");
+    }
+}
+```
+10. Register the subcommand in the subcommand holder
+```java
+    @Override
+    public List<SubCommand> registerSubCommands() {
+        return List.of(new MemberKickCommand());
+    }
+```
+11. Finally, register your subcommand holder (not subcommands) in your `ColossusBuilder`. This is the same as registering a regular command.
+
+### Creating a nested subcommand/subcommand group
+
+In this example, we will make a nested subcommand called `/member action kick`, *action* being the subcommand group.  
+We will follow up on the tutorial above.
+
+To create a nested subcommand holder:
+1. Make a subclass of `BaseCommand`
+2. Annotate the class with `CommandBuilder` and set its properties
+3. Implement the `SubCommandHolder` and `SubCommand` interface
+4. Implement the abstract methods
+5. Provide the nested subcommands
+```java
+@CommandBuilder(
+    name = "action",
+    description = "Perform an action"
+)
+public class MemberActionCommand extends BaseCommand implements SubCommandHolder, SubCommand {
+    @Override
+    public ArgumentSet getArguments() {
+        return null; // getArguments will have no effect on SubCommandHolders, so just return null
+    }
+
+    @Override
+    public List<SubCommand> registerSubCommands() {
+        // register nested subcommands
+        return List.of(new MemberKickCommand());
+    }
+}
+```
+6. Register the nested subcommand holder (not subcommands of this nested holder) in the top subcommand holder
+```java
+// MemberCommand.java
+    @Override
+    public List<SubCommand> registerSubCommands() {
+        return List.of(new MemberActionCommand());
+    }
+```
+
 ## Creating a context command
 
 In this example we will create a message context command, replying with the character length of the message.
@@ -116,6 +235,8 @@ public class TestContextCommand extends ContextCommand<Message> {
 ## Using arguments
 
 Let's create a ban command. For this command, we will need two arguments: the member to ban and the reason.
+
+> Context commands cannot have arguments.
 
 Colossus provides an argument system. In this case, we will use the `MemberArgument` for the member and the `EndlessStringArgument` for the reason.  
 The endless string will be a regular string argument for slash commands, but for message commands, it will get everything following the argument.
@@ -158,6 +279,7 @@ If the user provides no reason, this method will return *"No reason provided"* a
         String reason = event.getArgument("reason"); // reason argument
 
         event.getGuild().ban(member, 0, reason).queue(); // ban the member
+        event.reply("Member banned!");
     }
 ```
 
@@ -346,24 +468,249 @@ Below is a list of default argument types provided by Colossus
 
 # Permissions
 
+> Slash, message and context commands can have permissions.
+
+## Adding permissions to a command
+
+1. Override the `getPermission()` method in your command
+2. Create a `PermissionBuilder`
+```java
+    @Override
+    public PermissionHolder getPermission() {
+        return new PermissionBuilder()
+            .addRequirements(
+                // ...
+            )
+            .build();
+    }
+```
+Using the permission builder, we can add requirements to running the command.
+
+> #### Default permission requirement types
+> - `BotOwnerRequirement` - needs to be bot owner
+> - `JDAPermissionRequirement` - needs to have permission
+> - `PermissionHolderRequirement` - needs to meet all permissions in the (nested) holder
+
+3. Add one or more permission requirements
+```java
+    @Override
+    public PermissionHolder getPermission() {
+        return new PermissionBuilder()
+            .addRequirements(
+                new JDAPermissionRequirement(Permission.BAN_MEMBERS), // the member executing the command must have the "Ban Members" permission
+                new BotOwnerRequirement() // the user executing the command must also be the bot owner
+            )
+            .build(); // build into a PermissionHolder
+        }
+```
+Now, the command will not execute and send an error instead if the user does not meet *all* of the permission requirements.
+
+Instead of using `build()`, we could also use `buildOptional()`: if this method is used, the command will execute if *at least one* of the requirements is met.
+
+## Setting default Discord member permissions
+
+> Only slash and context commands can have default Discord member permissions.
+
+We can specify a set of permissions that sets who can use a command *by default*, Discord will disable the slash command for members who do not have permission.
+Admins of guilds can change these permissions and restrict commands to specific members/roles. Members with `Permission.ADMINISTRATOR` can bypass any permissions set.
+
+The permission requirement system completely stands alone from this: the requirements will still be checked, regardless of what is set here.
+
+To set the default permissions, first override the `getDefaultPermissions()` method in your command, and then create a `DefaultMemberPermissions`.
+
+`DefaultMemberPermissions.DISABLED` can be used to only allow administrators by default,
+and `DefaultMemberPermissions.ENABLED` can be used to allow all members by default.
+If no default permissions are set, Colossus will use `DefaultMemberPermissions.DISABLED` if the command is currently disabled and `DefaultMemberPermissions.ENABLED` if enabled.
+
+In the example below, the slash command will be available only to members with the "Ban Members" permission by default.
+```java
+    @Override
+    public DefaultMemberPermissions getDefaultPermissions() {
+        return DefaultMemberPermissions.enabledFor(Permission.BAN_MEMBERS);
+    }
+```
+
+## Creating custom permission requirement types
+
+You can create your own permission requirement types by implementing the `PermissionRequirement` interface.
+
+This interface contains 2 abstract methods:
+- `boolean check(BasicCommandEvent event)`  
+This method decides whether this requirement should pass or not, given the event. Should return `true` if the requirement is met, `false` if not.
+- `String getName()`  
+This method should return the name of this requirement. It will be used in e.g. the error message for if the requirement is not met.
+
+Example requirement:
+```java
+public class MemberAgeRequirement implements PermissionRequirement {
+    @Override
+    public boolean check(BasicCommandEvent event) {
+        // true if the member join date is before the current time minus 24 hours, false otherwise
+        return event.getMember().getTimeJoined().isBefore(OffsetDateTime.now().minusDays(1));
+    }
+
+    @Override
+    public String getName() {
+        return "24 Hour Member Age";
+    }
+}
+```
+
 # Cooldowns
+
+> Slash, message and context commands can have cooldowns.
+
+## Adding a cooldown to a command
+
+You can set a cooldown of a command by setting it in its Builder (`ContextCommandBuilder` or `CommandBuilder`).
+This value is in seconds, and it is 2 by default.
+```java
+@CommandBuilder(
+    name = "ban", 
+    description = "Ban someone",
+    cooldown = 7.5F // cooldown of 7.5 seconds
+)
+```
+
+Cooldowns are managed using a `CooldownManager`. By default, the `MemoryCooldownManager` is used: this manager will store cooldowns in memory.
+This also means that cooldowns will be reset on restart!
+
+There is one other built-in cooldown manager: `DatabaseCooldownManager`. This manager will use the configured [database driver](https://github.com/RyanLandDev/Colossus/wiki/DatabaseDriver) to store cooldowns.
+
+To use another cooldown manager, override the `getCooldownManager()` method in your command.
+Example:
+```java
+    @Override
+    public CooldownManager getCooldownManager() {
+        return DatabaseCooldownManager.getInstance();
+    }
+```
+
+## Creating a custom cooldown manager
+
+Create a custom cooldown manager by implementing the `CooldownManager` interface.
+
+Refer to the JavaDoc for more details about the methods.
 
 # Inhibitors
 
+> Slash, message and context commands support inhibitors.
+
+Inhibitors are conditions that are checked before a command is run, and an error will be sent if a condition is not met.  
+Colossus uses inhibitors internally to check things as well, e.g. for checking if a cooldown is currently active.
+
+## Creating an inhibitor
+
+You can create an inhibitor by implementing the `Inhibitor` interface.
+
+This interface contains 2 abstract methods:
+- `boolean check(BasicCommandEvent event)`
+This method decides whether this inhibitor is accepted or not, given the event. Should return `true` if the inhibitor is not accepted (thus resulting in an error and the command not being executed), `false` otherwise.
+- `PresetBuilder buildMessage(BasicCommandEvent event)`
+This method should return the message sent when the inhibitor is not accepted
+
+Register your inhibitor using the `ColossusBuilder#registerInhibitors` method.
+
+Example inhibitor:
+```java
+public class UsernameInhibitor implements Inhibitor {
+    @Override
+    public boolean check(BasicCommandEvent event) {
+        return event.getUser().getName().equals("Ryan"); // inhibitor is not accepted if username equals 'Ryan'
+    }
+
+    @Override
+    public PresetBuilder buildMessage(BasicCommandEvent event) {
+        return new PresetBuilder("People named 'Ryan' may not use commands");
+    }
+}
+```
+
 # Finalizers
+
+> Slash, message and context commands support finalizers.
+
+Finalizers are executed when a command has finished running without errors.  
+Colossus uses finalizers internally to finalize commands as well, e.g. setting the cooldown.
+
+## Creating a finalizer
+
+You can create a finalizer by implementing the `Finalizer` interface.
+
+Register your finalizer using the `ColossusBuilder#registerFinalizers` method.
+
+Example finalizer:
+```java
+public class CoinFinalizer implements Finalizer {
+    @Override
+    public void finalize(BasicCommandEvent event) {
+        event.getUser().modifyValue("coins", coins -> (int) coins + 1); // give the user a coin
+    }
+}
+```
 
 # Localization
 
+> Slash and context commands support command localization.
+
+Command names, descriptions, arguments, etc. can have localizations depending on the user's Discord client's language.  
+The fallback language is US English.
+
+## Setting a localization function
+
+You can set the localization function used by every command by default in Colossus using the `ColossusBuilder#setLocalizationFunction` method.
+
+The localization key is composed of the command/option/choice tree being walked, where each command/option/choice's name is separated by a dot.  
+The key is also in lowercase and spaces are replaced by underscores.  
+
+A few examples of localization keys:
+* The name of a command named "ban": `ban.name`
+* The name of a message context named "Get content raw": `get_content_raw.name`
+* The description of a command named "ban": `ban.description`
+* The name of a subcommand "perm" in a command named "ban": `ban.perm.name`
+* The description of an option "duration" in a subcommand "perm" in a command named "ban": `ban.perm.duration.description`
+* The name of a choice in an option "duration" in a subcommand "perm" in a command named "ban": `ban.perm.duration.choice.name`
+
+## Using a resource bundle localization function
+
+A resource bundle localization function is a localization function which will retrieve localization strings from specified bundles.  
+Translation files would be placed in the `resources` directory. These files contain key-value pairs representing the translation keys and their corresponding translations.
+
+```java
+/*
+ * This function will use the localizations set in the files "Translations_nl.properties" and "Translations_de.properties"
+ * under the resources directory
+ */
+ResourceBundleLocalizationFunction
+    .fromBundles("Translations", DiscordLocale.DUTCH, DiscordLocale.GERMAN)
+    .build()
+```
+
+## Setting a unique localization function for a command
+
+By default, commands will use the localization function [defined in your `ColossusBuilder`](#setting-a-localization-function).  
+However, you can make an exception for this in a command by overriding the `getLocalizationFunction()` method.
+
 # Default commands
+
+Colossus provides some commands (slash + message) by default.
 
 ## Help command
 
+Colossus provides you with a help command, this command will show you information about the specified command, supporting subcommands with pages,
+or if no command is specified, sends a list of commands divided into their respective (sub)categories using pages.
+
 ### Disabling
 
-The default help command can be disabled using `ColossusBuilder#disableHelpCommand`
+The default help command can be disabled using `ColossusBuilder#disableHelpCommand`.
 
 ## Enable/disable command
 
+Colossus provides you with a disabled command handler and enable/disable commands.  
+You can make commands immune to the disable command by setting the `canBeDisabled` property to `false` in its Builder (`CommandBuilder` or `ContextCommandBuilder`).
+
+This handler uses the configured [database driver](https://github.com/RyanLandDev/Colossus/wiki/DatabaseDriver) to store disabled commands.
+
 ### Disabling
 
-The default enable/disable commands can be disabled using `ColossusBuilder#disableCommandToggleCommands`
+The default enable/disable commands can be disabled using `ColossusBuilder#disableCommandToggleCommands`.
