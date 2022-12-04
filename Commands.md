@@ -133,7 +133,7 @@ public class MemberCommand extends BaseCommand implements SubCommandHolder {
 }
 ```
 
-Next, create a subcommand.
+Next, create a subcommand.  
 5. Make a new subclass of `BaseCommand`  
 6. Annotate the class with `CommandBuilder` and set its properties, name being just the subcommand name  
 7. Implement the `SubCommand` interface  
