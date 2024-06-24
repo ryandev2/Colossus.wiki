@@ -7,4 +7,4 @@ Colossus requires Java 17.
 To get started, you should follow the [Getting Started](https://github.com/RyanLandDev/Colossus/wiki/Getting-Started) guide and look at the other guides.  
 
 ## Support
-If you need help using the framework, please join our [Discord server](https://discord.gg/j7fmJYxPKf).
+If you need help using the framework, please contact me on Discord at `ryandev.` or join our [Discord server](https://discord.gg/j7fmJYxPKf).
