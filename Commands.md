@@ -26,7 +26,6 @@ This guide will show you how to create commands.
   - [Setting a unique localization function for a command](#setting-a-unique-localization-function-for-a-command)
 - [Default commands](#default-commands)
   - [Help command](#help-command)
-  - [Enable/disable command](#enabledisable-command)
 
 # Creation
 
