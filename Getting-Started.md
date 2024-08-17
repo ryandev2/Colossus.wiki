@@ -4,7 +4,7 @@ New to Colossus? Here is a guide to get you started.
 1. Create a Discord bot application on the [Developer Portal](https://discord.com/developers/applications/).
 2. Add a bot
 3. Save the token
-4. Add it to your server
+4. Add it to your server (if you specify the guild ID in your config, Colossus will generate an invite link automatically)
 
 ## Prerequisites
 * Java 17
@@ -43,15 +43,12 @@ dependencies {
 
 ## Starting your bot
 
-Create a `ColossusBuilder` to set up your bot.  
-
-Next, we should create two empty directories in our project: one for our configuration files and our database.  
+Create a `ColossusBuilder` to set up your bot.   
 
 The `ColossusBuilder` class contains methods to define all kinds of properties for your bot.
-For now, we will only set a JSON database driver. You can change this later.
 ```java
-Colossus bot = new ColossusBuilder("src/config") // the config directory
-    .setDatabaseDriver(new JsonDatabaseDriver("src/database")) // the database directory
+Colossus bot = new ColossusBuilder() // the default constructor -- creates a `config.json` file in your root project directory. Use another constructor for other configuration setups.
+    .scanPackage("dev.ryanland.firstbot") // scans the entire project for commands and database entities, registering them automatically
     .build();
 bot.initialize(); // initialize the bot
 ```
