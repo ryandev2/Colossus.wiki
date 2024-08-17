@@ -70,7 +70,8 @@ Next, implement the abstract methods:
 // PingCommand.java
 @CommandBuilder(
     name = "ping",
-    description = "Pong!"
+    description = "Pong!",
+    category = "awesome" // We will register this category in the next step. This field is case-insensitive.
 )
 public class PingCommand extends BaseCommand implements CombinedCommand {
     @Override
@@ -88,15 +89,14 @@ public class PingCommand extends BaseCommand implements CombinedCommand {
 Congratulations! You've created your first command.
 
 However, we're not done yet: we still have to register our command.  
-This can be done in our ColossusBuilder using the `registerCategories` method. We will create a category for our command as well.
+We can let Colossus automatically register our commands by using the `scanPackage` method. This will scan all classes in the specified package for commands and register them. Let's take a look at an example below. We will create a category for our command as well.
 ```java
 // Main.java
-Colossus bot = new ColossusBuilder("src/config")
+Colossus bot = new ColossusBuilder()
     .registerCategories(
-        new Category("Awesome", "All awesome commands.", "🌟",
-            new PingCommand()
-        )
+        new Category("Awesome", "All awesome commands.", "🌟")
     )
+    .scanPackage("dev.ryanland.firstbot")
     .build();
 bot.initialize(); // initialize the bot
 ```
@@ -171,7 +171,7 @@ public class MemberKickCommand extends BaseCommand implements SubCommand, Combin
         return List.of(new MemberKickCommand());
     }
 ```
-11. Finally, register your subcommand holder (not subcommands) in your `ColossusBuilder`. This is the same as registering a regular command.
+11. Finally, make sure your subcommand holder (not subcommands) is registered in your `ColossusBuilder`. This is the same as registering a regular command (so it may be automatic).
 
 ### Creating a nested subcommand/subcommand group
 
