@@ -706,14 +706,3 @@ or if no command is specified, sends a list of commands divided into their respe
 ### Disabling
 
 The default help command can be disabled using `ColossusBuilder#disableHelpCommand`.
-
-## Enable/disable command
-
-Colossus provides you with a disabled command handler and enable/disable commands.  
-You can make commands immune to the disable command by setting the `canBeDisabled` property to `false` in its Builder (`CommandBuilder` or `ContextCommandBuilder`).
-
-This handler uses the configured [database driver](https://github.com/RyanLandDev/Colossus/wiki/DatabaseDriver) to store disabled commands.
-
-### Disabling
-
-The default enable/disable commands can be disabled using `ColossusBuilder#disableCommandToggleCommands`.
