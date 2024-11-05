@@ -502,6 +502,7 @@ Using the permission builder, we can add requirements to running the command.
                 new JDAPermissionRequirement(Permission.BAN_MEMBERS), // the member executing the command must have the "Ban Members" permission
                 new BotOwnerRequirement() // the user executing the command must also be the bot owner
             )
+            .add(Permission.KICK_MEMBERS) // shortcut to JDAPermissionRequirement
             .build(); // build into a PermissionHolder
         }
 ```
@@ -577,7 +578,9 @@ This value is in seconds, and it is 2 by default.
 Cooldowns are managed using a `CooldownManager`. By default, the `MemoryCooldownManager` is used: this manager will store cooldowns in memory.
 This also means that cooldowns will be reset on restart!
 
-There is one other built-in cooldown manager: `DatabaseCooldownManager`. This manager will use the configured [database driver](https://github.com/RyanLandDev/Colossus/wiki/DatabaseDriver) to store cooldowns.
+There is one other built-in cooldown manager: `DatabaseCooldownManager`. This manager will use the configured database system. Before using this manager, database cooldowns should be enabled using `ColossusBuilder#enableDatabaseCooldowns`. This method will create a cooldowns table inside of your database.
+
+Cooldowns stored in a database are useful for things like daily rewards - commands with large cooldowns.
 
 To use another cooldown manager, override the `getCooldownManager()` method in your command.
 Example:
