@@ -157,7 +157,7 @@ public class MemberKickCommand extends BaseCommand implements SubCommand, Combin
     @Override
     public void execute(CommandEvent event) throws CommandException {
         // subcommand execution code
-        Member member = event.getArgument("member");
+        ColossusMember member = event.getArgument("member");
         event.getGuild().kick(member).queue();
         event.reply("Member kicked!");
     }
@@ -277,7 +277,7 @@ If the user provides no reason, this method will return *"No reason provided"* a
 ```java
     @Override
     public void execute(CommandEvent event) throws CommandException {
-        Member member = event.getArgument("member"); // member argument
+        ColossusMember member = event.getArgument("member"); // member argument
         String reason = event.getArgument("reason"); // reason argument
 
         event.getGuild().ban(member, 0, reason).queue(); // ban the member
@@ -299,7 +299,7 @@ Arguments must return `CompleteableFuture<T>` by default.
 > - `FutureSingleArgument` - same as `SingleArgument`, except for the return type being a `CompleteableFuture<T>`
 > - `NumberArgument` - extends `SingleArgument` - catches `NumberFormatException`s in resolvers, then sends an error
 > - `ArgumentStringResolver` - extends `SingleArgument` - combines the message and slash command resolver for strings
-> - `FutureArgumentStringResolver` - extends `FutureSingleArgument` - same as `ArgumentStringResolver`, except for the return type being a `CompleteableFuture<T>`
+> - `FutureArgumentStringResolver` - extends `FutureSingleArgument` - same as `ArgumentStringResolver`, except for the return type being a `CompletableFuture<T>`
 
 Let's create an argument that returns the amount of +'s provided. For this we should extend `ArgumentStringResolver<Integer>`.
 
@@ -455,11 +455,11 @@ Below is a list of default argument types provided by Colossus
 | QuoteStringArgument           | String             | Normal string                                                                                     | Returns all text until a closing "                                                                                   | min, max              | String                  |
 | EndlessStringArgument         | String             |                                                                                                   | Returns all text in the following arguments                                                                          | min, max              | String                  |
 | **_Snowflake arguments_**     |                    |                                                                                                   |                                                                                                                      |                       |                         |
-| UserArgument                  | User               |                                                                                                   | Gets the user using a mention or ID                                                                                  |                       | User                    |
-| MemberArgument                | User               | Throws an exception if the provided user is not a member of this server                           | Gets the member using a mention or ID                                                                                |                       | Member                  |
+| UserArgument                  | User               |                                                                                                   | Gets the user using a mention or ID                                                                                  |                       | ColossusUser                    |
+| MemberArgument                | User               | Throws an exception if the provided user is not a member of this server                           | Gets the member using a mention or ID                                                                                |                       | ColossusMember                  |
 | RoleArgument                  | Role               |                                                                                                   | Gets the role using a mention or ID                                                                                  |                       | Role                    |
 | GuildChannelArgument          | Channel            |                                                                                                   | Throws an exception if the provided channel is not permitted                                                         | permittedChannelTypes | GuildChannel            |
-| GuildArgument                 | String             | Gets the guild using an ID                                                                        | Gets the guild using an ID                                                                                           |                       | Guild                   |
+| GuildArgument                 | String             | Gets the guild using an ID                                                                        | Gets the guild using an ID                                                                                           |                       | ColossusGuild                   |
 | AttachmentArgument            | Attachment         |                                                                                                   | Gets the message attachment, multiple are supported                                                                  |                       | Attachment              |
 | **_Command arguments_**       |                    |                                                                                                   |                                                                                                                      |                       |                         |
 | BasicCommandArgument          | String             | Same as message command, except has all command names as autocompleteable options                 | Gets a BasicCommand (regular or context) using its name, and if multiple results are found, show a menu with choices |                       | BasicCommand            |
