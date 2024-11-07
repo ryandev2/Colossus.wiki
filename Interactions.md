@@ -14,7 +14,7 @@ In Colossus, buttons are created using the `BaseButton` class. There are several
 
 - **new BaseButton(button)** 
 Creates a simple button with no functionality. Useful for e.g. link buttons.  
-  - `Button button` = A JDA Button object. Refer to JDA documentation for more info. Example: `Button.secondary("createticket", "Create Ticket")`  
+  - <ins>Button button</ins> = A JDA Button object. Refer to JDA documentation for more info. Example: `Button.secondary("createticket", "Create Ticket")`  
 
 - **new BaseButton(button, onClick)**  
 Creates a button with a consumer. Anyone who can see this button, can use it.  
