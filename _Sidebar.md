@@ -11,4 +11,10 @@
   * [Finalizers](https://github.com/RyanLandDev/Colossus/wiki/Commands#finalizers)
   * [Localization](https://github.com/RyanLandDev/Colossus/wiki/Commands#localization)
   * [Default commands](https://github.com/RyanLandDev/Colossus/wiki/Commands#default-commands)
-
+* [Interactions](https://github.com/RyanLandDev/Colossus/wiki/Interactions)
+  * [Creating Buttons](https://github.com/RyanLandDev/Colossus/wiki/Interactions#creating-buttons)
+  * [Listening to Buttons](https://github.com/RyanLandDev/Colossus/wiki/Interactions#listening-to-buttons)
+  * [Creating Select Menus](https://github.com/RyanLandDev/Colossus/wiki/Interactions#creating-select-menus)
+  * [Listening to Select Menus](https://github.com/RyanLandDev/Colossus/wiki/Interactions#listening-to-select-menus)
+  * [Using Modals](https://github.com/RyanLandDev/Colossus/wiki/Interactions#using-modals)
+  * [Using InteractionMenus](https://github.com/RyanLandDev/Colossus/wiki/Interactions#using-interactionmenus)
