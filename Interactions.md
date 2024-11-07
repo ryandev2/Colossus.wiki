@@ -191,7 +191,7 @@ BaseSelectMenu selectMenu = new BaseSelectMenu(
         .addOption("Pasta", "pasta", Emoji.fromUnicode("🍝"))
         .addOption("Salad", "salad", Emoji.fromUnicode("🥗"))
         .build(),
-    submitEvent -> event.reply("You selected "+submitEvent.getValue(), true)
+    submitEvent -> submitEvent.reply("You selected "+submitEvent.getValue(), true)
 );
 PresetBuilder pb = new PresetBuilder()
     .setTitle("Select Food")
