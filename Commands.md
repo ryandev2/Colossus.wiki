@@ -292,7 +292,7 @@ You can create your own argument types by extending the `Argument<T>` class, `T`
 For message commands, arguments are given a `Deque<String>` of the remaining parameters for the command (parameters split by " ").  
 For slash commands, arguments are given a `Deque<OptionMapping>` of the remaining parameters.
 
-Arguments must return `CompleteableFuture<T>` by default.
+Arguments must return `CompletableFuture<T>` by default.
 
 > There are other subclasses to extend from instead to make life easier:
 > - `SingleArgument` - argument only demanding one value from the argument queue in the parser, returning `args.pop()`
