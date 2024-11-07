@@ -48,7 +48,7 @@ Create a `ColossusBuilder` to set up your bot.
 The `ColossusBuilder` class contains methods to define all kinds of properties for your bot.
 ```java
 Colossus bot = new ColossusBuilder() // the default constructor -- creates a `config.json` file in your root project directory. Use another constructor for other configuration setups.
-    .scanPackage("dev.ryanland.firstbot") // scans the entire project for commands and database entities, registering them automatically
+    .scanPackage("dev.ryanland.firstbot") // scans the entire project for commands, database entities and listeners, registering them automatically
     .build();
 bot.initialize(); // initialize the bot
 ```

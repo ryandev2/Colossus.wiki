@@ -117,20 +117,20 @@ This feature may be useful for storing data like IDs, primary/foreign keys, etc.
 
 Example:
 ```java
-    @Override
-    public void run(SlashCommandEvent event) throws CommandException {
-        PresetBuilder pb = new PresetBuilder()
-            .setTitle("Manage Ticket")
-            .setDescription("Use the buttons below to manage your ticket.")
-            .addButtons(Button.danger("close-"+event.getUser().getId(), "Close Ticket"));
-        event.reply(pb);
-    }
+@Override
+public void run(SlashCommandEvent event) throws CommandException {
+    PresetBuilder pb = new PresetBuilder()
+        .setTitle("Manage Ticket")
+        .setDescription("Use the buttons below to manage your ticket.")
+        .addButtons(Button.danger("close-"+event.getUser().getId(), "Close Ticket"));
+    event.reply(pb);
+}
 
-    @ButtonListener(value = "close-", startsWith = true)
-    private static void onCloseButtonClick(ButtonClickEvent event) {
-        String userId = event.getButtonId().split("-")[1];
-        event.reply("Ticket closed for user <@"+userId+">", true);
-    }
+@ButtonListener(value = "close-", startsWith = true)
+private static void onCloseButtonClick(ButtonClickEvent event) {
+    String userId = event.getButtonId().split("-")[1];
+    event.reply("Ticket closed for user <@"+userId+">", true);
+}
 ```
 Result:  
 ![image](https://github.com/user-attachments/assets/e85d5228-8845-42c3-abcf-356f08e3d7f4)
